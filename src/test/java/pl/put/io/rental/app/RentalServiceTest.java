@@ -71,4 +71,48 @@ class RentalServiceTest {
         service.returnEquipment(rental.id());
         assertThrows(RentalException.class, () -> service.returnEquipment(rental.id()));
     }
+
+    @Test
+    void rejectsThirdConcurrentRentalWhenCustomerAlreadyHasTwo() {
+        service.rent("C1", "N1", 3);
+        service.rent("C1", "R1", 3);
+        RentalException ex = assertThrows(RentalException.class, () -> service.rent("C1", "K1", 1));
+        assertEquals("Klient C1 ma już maksymalną liczbę (2) aktywnych wypożyczeń", ex.getMessage());
+    }
+
+    @Test
+    void allowsTwoConcurrentRentalsForCustomerWithoutActiveRentals() {
+        service.rent("C1", "N1", 3);
+        service.rent("C1", "R1", 2);
+        assertEquals(2, service.activeRentals().size());
+        assertTrue(service.activeRentals().stream().allMatch(r -> r.customerId().equals("C1")));
+    }
+
+    @Test
+    void canRentThirdItemAfterReturningOneOfTwoActiveRentals() {
+        Rental first = service.rent("C1", "N1", 3);
+        service.rent("C1", "R1", 2);
+        service.returnEquipment(first.id());
+        Rental third = service.rent("C1", "K1", 1);
+        assertEquals("K1", third.equipmentId());
+    }
+
+    @Test
+    void returnedRentalsAreNotCountedAgainstTheLimit() {
+        Rental first = service.rent("C1", "N1", 1);
+        service.returnEquipment(first.id());
+        Rental second = service.rent("C1", "R1", 1);
+        service.returnEquipment(second.id());
+        Rental third = service.rent("C1", "K1", 1);
+        assertEquals("K1", third.equipmentId());
+    }
+
+    @Test
+    void rejectedRentalDoesNotChangeAnyState() {
+        service.rent("C1", "N1", 3);
+        service.rent("C1", "R1", 2);
+        assertThrows(RentalException.class, () -> service.rent("C1", "K1", 1));
+        assertEquals(2, service.activeRentals().size());
+        assertTrue(service.availableEquipment().stream().anyMatch(e -> e.id().equals("K1")));
+    }
 }
