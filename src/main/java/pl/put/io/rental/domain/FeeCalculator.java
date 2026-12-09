@@ -16,13 +16,16 @@ public class FeeCalculator {
      * @param completedRentals number of the customer's already returned rentals
      */
     public long calculate(Equipment equipment, Rental rental, LocalDate returnDate, int completedRentals) {
-        int days = rental.daysUntil(returnDate);
-        long baseFee = equipment.dailyRate() * days;
-        if (completedRentals < LOYAL_CUSTOMER_MIN_COMPLETED_RENTALS) {
-            return baseFee;
+        long rate = equipment.dailyRate();
+        int daysUsed = rental.daysUntil(returnDate);
+        int daysLate = rental.daysLate(returnDate);
+        long baseFee = (daysUsed - daysLate) * rate;
+        if (completedRentals >= LOYAL_CUSTOMER_MIN_COMPLETED_RENTALS) {
+            // The discount applies to the base fee only, rounded down once in grosze.
+            baseFee = baseFee * (100 - LOYAL_CUSTOMER_DISCOUNT_PERCENT) / 100;
         }
-        // The discount applies to the base fee only, rounded down once in grosze.
-        // A late-return charge, when added, is calculated separately and stays undiscounted.
-        return baseFee * (100 - LOYAL_CUSTOMER_DISCOUNT_PERCENT) / 100;
+        // The 150% late fee is rounded down once, from the total of all late days.
+        long lateFee = daysLate * rate * 150 / 100;
+        return baseFee + lateFee;
     }
 }

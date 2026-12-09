@@ -102,4 +102,11 @@ class RentalServiceTest {
         today.set(today.get().plusDays(1));
         assertEquals(4500, service.returnEquipment(current.id()));
     }
+
+    @Test
+    void lateReturnChargesExtraFiftyPercentForLateDays() {
+        Rental rental = service.rent("C1", "N1", 3);
+        today.set(today.get().plusDays(5));
+        assertEquals(36000, service.returnEquipment(rental.id()));
+    }
 }
