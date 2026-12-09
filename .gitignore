@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Worktrees for parallel work (see lab task 6)
+.worktrees/
+
+# Token log written by the Stop hook (.codex/hooks)
+tokens.log
