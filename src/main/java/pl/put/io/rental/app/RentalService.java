@@ -11,6 +11,8 @@ import pl.put.io.rental.domain.RentalException;
 /** Rental use cases: renting, returning and viewing the current state. */
 public class RentalService {
 
+    private static final int MAX_ACTIVE_RENTALS_PER_CUSTOMER = 2;
+
     private final EquipmentRepository equipment;
     private final CustomerRepository customers;
     private final RentalRepository rentals;
@@ -33,6 +35,9 @@ public class RentalService {
                 .orElseThrow(() -> new RentalException("Nieznany sprzęt: " + equipmentId));
         if (!isAvailable(item.id())) {
             throw new RentalException("Sprzęt " + equipmentId + " jest już wypożyczony");
+        }
+        if (hasReachedRentalLimit(customerId)) {
+            throw new RentalException("Klient " + customerId + " ma już maksymalną liczbę (2) aktywnych wypożyczeń");
         }
         Rental rental = new Rental(rentals.nextId(), customerId, equipmentId, today.get(), days);
         rentals.save(rental);
@@ -60,6 +65,13 @@ public class RentalService {
 
     public List<Rental> activeRentals() {
         return rentals.findAll().stream().filter(r -> !r.isReturned()).toList();
+    }
+
+    private boolean hasReachedRentalLimit(String customerId) {
+        long activeCount = activeRentals().stream()
+                .filter(r -> r.customerId().equals(customerId))
+                .count();
+        return activeCount >= MAX_ACTIVE_RENTALS_PER_CUSTOMER;
     }
 
     private boolean isAvailable(String equipmentId) {
