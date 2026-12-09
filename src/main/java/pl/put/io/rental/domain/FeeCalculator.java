@@ -6,7 +6,11 @@ import java.time.LocalDate;
 public class FeeCalculator {
 
     public long calculate(Equipment equipment, Rental rental, LocalDate returnDate) {
-        int days = rental.daysUntil(returnDate);
-        return equipment.dailyRate() * days;
+        long rate = equipment.dailyRate();
+        int daysUsed = rental.daysUntil(returnDate);
+        int daysLate = rental.daysLate(returnDate);
+        // The 150% late fee is rounded down once, from the total of all late days.
+        long lateFee = daysLate * rate * 150 / 100;
+        return (daysUsed - daysLate) * rate + lateFee;
     }
 }
