@@ -31,6 +31,11 @@ public class Rental {
         return startDate.plusDays(plannedDays);
     }
 
+    /** Number of days a return falls after the due date; 0 when returned on time. */
+    public int daysLate(LocalDate returnDate) {
+        return Math.max(0, daysUntil(returnDate) - plannedDays);
+    }
+
     /**
      * Number of billable days from the start until the given date; a same-day return counts as 1 day.
      */

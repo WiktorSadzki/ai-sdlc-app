@@ -34,4 +34,11 @@ class RentalTest {
         Rental rental = new Rental("R1", "C1", "N1", START, 3);
         assertThrows(RentalException.class, () -> rental.daysUntil(START.minusDays(1)));
     }
+    @Test
+    void daysLateIsZeroOnTimeAndPositiveAfterDueDate() {
+        Rental rental = new Rental("R1", "C1", "N1", START, 3);
+        assertEquals(0, rental.daysLate(START.plusDays(1)));
+        assertEquals(0, rental.daysLate(START.plusDays(3)));
+        assertEquals(2, rental.daysLate(START.plusDays(5)));
+    }
 }

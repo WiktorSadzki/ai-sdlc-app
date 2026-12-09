@@ -30,4 +30,30 @@ class FeeCalculatorTest {
     void earlyReturnChargesOnlyDaysUsed() {
         assertEquals(12000, fee(3, START.plusDays(2)));
     }
+    @Test
+    void lateReturnChargesFiftyPercentExtraForLateDays() {
+        Equipment roller = new Equipment("W1", "Rolka", EquipmentType.KAYAK, 1000);
+        Rental rental = new Rental("R1", "C1", "W1", START, 2);
+        assertEquals(5000, calculator.calculate(roller, rental, START.plusDays(4)));
+    }
+    @Test
+    void lateFeeOfOddRateIsRoundedDownToWholeGrosze() {
+        Equipment odd = new Equipment("W1", "Rolka", EquipmentType.KAYAK, 1001);
+        Rental rental = new Rental("R1", "C1", "W1", START, 1);
+        assertEquals(1001 + 1501, calculator.calculate(odd, rental, START.plusDays(2)));
+    }
+
+    @Test
+    void lateFeeRoundingAppliesToTheSumOfLateDays() {
+        Equipment odd = new Equipment("W1", "Rolka", EquipmentType.KAYAK, 1001);
+        Rental rental = new Rental("R1", "C1", "W1", START, 1);
+        assertEquals(1001 + 4504, calculator.calculate(odd, rental, START.plusDays(4)));
+    }
+
+    @Test
+    void returnExactlyOnDueDateIsNotLate() {
+        Equipment roller = new Equipment("W1", "Rolka", EquipmentType.KAYAK, 1000);
+        Rental rental = new Rental("R1", "C1", "W1", START, 2);
+        assertEquals(2000, calculator.calculate(roller, rental, START.plusDays(2)));
+    }
 }
