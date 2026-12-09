@@ -29,6 +29,13 @@ public class InMemoryRentalRepository implements RentalRepository {
     }
 
     @Override
+    public int countReturned(String customerId) {
+        return (int) rentals.values().stream()
+                .filter(r -> r.customerId().equals(customerId) && r.isReturned())
+                .count();
+    }
+
+    @Override
     public String nextId() {
         return "R" + (++counter);
     }

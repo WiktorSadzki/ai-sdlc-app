@@ -71,6 +71,38 @@ class RentalServiceTest {
         service.returnEquipment(rental.id());
         assertThrows(RentalException.class, () -> service.returnEquipment(rental.id()));
     }
+
+    private long rentAndReturnNextDay(String customerId, String equipmentId) {
+        Rental rental = service.rent(customerId, equipmentId, 1);
+        today.set(today.get().plusDays(1));
+        return service.returnEquipment(rental.id());
+    }
+
+    @Test
+    void fourthReturnChargesTenPercentLess() {
+        for (int i = 1; i <= 3; i++) {
+            assertEquals(4500, rentAndReturnNextDay("C1", "R1"));
+        }
+        assertEquals(4050, rentAndReturnNextDay("C1", "R1"));
+    }
+
+    @Test
+    void thirdReturnChargesFullPrice() {
+        rentAndReturnNextDay("C1", "R1");
+        rentAndReturnNextDay("C1", "R1");
+        assertEquals(4500, rentAndReturnNextDay("C1", "R1"));
+    }
+
+    @Test
+    void activeRentalDoesNotCountTowardDiscountThreshold() {
+        rentAndReturnNextDay("C1", "R1");
+        rentAndReturnNextDay("C1", "R1");
+        service.rent("C1", "N1", 5);
+        Rental current = service.rent("C1", "R1", 1);
+        today.set(today.get().plusDays(1));
+        assertEquals(4500, service.returnEquipment(current.id()));
+    }
+
     @Test
     void lateReturnChargesExtraFiftyPercentForLateDays() {
         Rental rental = service.rent("C1", "N1", 3);

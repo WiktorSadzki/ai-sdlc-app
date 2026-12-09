@@ -12,6 +12,9 @@ public interface RentalRepository {
 
     List<Rental> findAll();
 
+    /** Number of this customer's returned (completed) rentals. */
+    int countReturned(String customerId);
+
     /** Next free rental id (R1, R2, ...). */
     String nextId();
 }

@@ -30,6 +30,29 @@ class FeeCalculatorTest {
     void earlyReturnChargesOnlyDaysUsed() {
         assertEquals(12000, fee(3, START.plusDays(2)));
     }
+
+    private long fee(int plannedDays, LocalDate returnDate, int completedRentals) {
+        Rental rental = new Rental("R1", "C1", "N1", START, plannedDays);
+        return calculator.calculate(skis, rental, returnDate, completedRentals);
+    }
+
+    @Test
+    void loyalCustomerGetsTenPercentOffBaseFee() {
+        assertEquals(16200, fee(3, START.plusDays(3), 3));
+    }
+
+    @Test
+    void twoCompletedRentalsChargeFullPrice() {
+        assertEquals(18000, fee(3, START.plusDays(3), 2));
+    }
+
+    @Test
+    void discountIsRoundedDownInGrosze() {
+        Equipment snowboard = new Equipment("S1", "Snowboard", EquipmentType.SNOWBOARD, 1001);
+        Rental rental = new Rental("R1", "C1", "S1", START, 1);
+        assertEquals(900, calculator.calculate(snowboard, rental, START.plusDays(1), 3));
+    }
+
     @Test
     void lateReturnChargesFiftyPercentExtraForLateDays() {
         Equipment roller = new Equipment("W1", "Rolka", EquipmentType.KAYAK, 1000);
