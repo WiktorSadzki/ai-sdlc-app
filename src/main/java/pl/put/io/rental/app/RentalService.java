@@ -48,7 +48,7 @@ public class RentalService {
         }
         Equipment item = equipment.findById(rental.equipmentId()).orElseThrow();
         LocalDate date = today.get();
-        long fee = feeCalculator.calculate(item, rental, date);
+        long fee = feeCalculator.calculate(item, rental, date, rentals.countReturned(rental.customerId()));
         rental.markReturned(date, fee);
         rentals.save(rental);
         return fee;
